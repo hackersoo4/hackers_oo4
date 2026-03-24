@@ -11,20 +11,23 @@ class SplashPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Text(
-              "Welcome My App",
-              style: TextStyle(fontSize: context.text16), //
-            ),
-            CustomButton(
-              label: "Keyingi page",
-              onPressed: () => context.router.push(AllComponentsRoute(id: '42')),
-            ),
-          ],
-        ), //
+      body: Padding(
+        padding: const EdgeInsets.all(18.0),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Text(
+                "Welcome My App",
+                style: TextStyle(fontSize: context.text16), //
+              ),
+              CustomButton(
+                label: "Keyingi page",
+                onPressed: () => context.router.push(AllComponentsRoute(id: '42')),
+              ),
+            ],
+          ), //
+        ),
       ),
     );
   }

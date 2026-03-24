@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:infodesk/core/di/injection.dart';
+import 'package:infodesk/core/mixins/validation_mixin.dart';
 import 'package:infodesk/core/router/app_router.dart';
 import 'package:infodesk/core/services/deep_link/deep_link_share_service.dart';
 import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
@@ -7,14 +8,20 @@ import 'package:infodesk/core/widgets/common_textfield.dart';
 import 'package:infodesk/core/widgets/custom_appbar.dart';
 import 'package:infodesk/core/widgets/custom_button.dart';
 import 'package:infodesk/core/widgets/display/display.dart';
-import 'package:infodesk/features/all_componenets/sections/section1.dart';
+// import 'package:infodesk/features/all_componenets/sections/section1.dart';
 import 'package:flutter/material.dart';
+import 'package:infodesk/features/all_componenets/mixin/all_components_action.dart';
 
 @RoutePage()
-class AllComponentsPage extends StatelessWidget {
+class AllComponentsPage extends StatefulWidget {
   final String id;
   const AllComponentsPage({super.key, @PathParam('id') required this.id});
 
+  @override
+  State<AllComponentsPage> createState() => _AllComponentsPageState();
+}
+
+class _AllComponentsPageState extends State<AllComponentsPage> with ValidationMixin, AllComponentsAction {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -71,6 +78,7 @@ class AllComponentsPage extends StatelessWidget {
                 onPressed: () => context.router.push(ServerErrorRoute()),
               ),
               CustomButton(
+                onPressed: onSubmit,
                 type: ButtonType.text,
                 isLoading: false,
                 label: "Text Button", //
@@ -90,13 +98,28 @@ class AllComponentsPage extends StatelessWidget {
               ),
 
               //.!  CustomTextField --------------------------------------
-              CommonTextField(hint: 'Example text field'),
+              Form(
+                key: formKey,
+                child: Column(
+                  spacing: 16,
+                  children: [
+                    CommonTextField(
+                      hint: 'Example text field', //
+                      validator: validateName,
+                    ),
+                    CommonTextField(
+                      hint: 'Example email field', //
+                      validator: validateEmail,
+                    ),
+                  ],
+                ), //
+              ),
 
               //.!  Responsive Ui --------------------------------------
-              SizedBox(
-                height: 500,
-                child: Section1(), //
-              ),
+              // SizedBox(
+              //   height: 500,
+              //   child: Section1(), //
+              // ),
             ],
           ),
         ),
