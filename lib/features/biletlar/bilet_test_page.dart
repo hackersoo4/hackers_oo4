@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
+import 'package:infodesk/core/widgets/question_image_preview.dart';
 import 'package:infodesk/core/theme/theme_extension.dart';
 import 'package:infodesk/core/widgets/premium_glass_app_bar.dart';
 import 'package:infodesk/features/biletlar/bilet_question.dart';
@@ -295,7 +296,10 @@ class _BiletTestPageState extends State<BiletTestPage> {
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       _buildQuestionMeta(question),
-                      _buildQuestionImage(question.imageUrl),
+                      _buildQuestionImage(
+                        question.imageUrl,
+                        biletTitle: '${question.biletId}-bilet',
+                      ),
                       _BlurPanel(
                         isDark: isDark,
                         padding: const EdgeInsets.all(18),
@@ -525,25 +529,32 @@ class _BiletTestPageState extends State<BiletTestPage> {
     );
   }
 
-  Widget _buildQuestionImage(String? imageUrl) {
+  Widget _buildQuestionImage(String? imageUrl, {String? biletTitle}) {
     if (imageUrl == null) return const SizedBox.shrink();
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xff007AFF), width: 2),
-        borderRadius: BorderRadius.circular(12),
+    return GestureDetector(
+      onTap: () => QuestionImagePreview.open(
+        context,
+        imageUrl: imageUrl,
+        title: biletTitle,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Image.asset(
-          imageUrl,
-          width: double.infinity,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => Container(
-            height: 150,
-            color: Colors.grey[200],
-            alignment: Alignment.center,
-            child: const Icon(Icons.broken_image, color: Colors.grey),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xff007AFF), width: 2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.asset(
+            imageUrl,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Container(
+              height: 150,
+              color: Colors.grey[200],
+              alignment: Alignment.center,
+              child: const Icon(Icons.broken_image, color: Colors.grey),
+            ),
           ),
         ),
       ),
@@ -583,10 +594,25 @@ class _BiletTestPageState extends State<BiletTestPage> {
       textColor = isDark ? Colors.white : Colors.black;
     }
 
-    return _BlurPanel(
-      isDark: isDark,
+    return Container(
+      width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
-      backgroundColor: cardColor,
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.white.withValues(alpha: 0.65),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -604,7 +630,7 @@ class _BiletTestPageState extends State<BiletTestPage> {
                     await _showRealExamFailedDialog();
                   }
                 },
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
