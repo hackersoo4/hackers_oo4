@@ -35,7 +35,7 @@ class _MainPageState extends State<MainPage> {
         actions: [
           PremiumGlassIconButton(
             symbol: 'gearshape',
-            onPressed: _openSettings,
+            onPressed: () => context.router.push(SettingsRoute()),
             icon: Assets.icons.settings.svg(color: const Color(0xff16181D)),
           ),
         ],
@@ -70,22 +70,12 @@ class _MainPageState extends State<MainPage> {
             unselectedLabelStyle: AppTextStyle.regular14(),
             items: [
               _buildNavItem(index: 0, icon: Assets.icons.home, label: 'Asosiy'),
-              _buildNavItem(
-                index: 1,
-                icon: Assets.icons.thrRules,
-                label: 'Qoidalar',
-              ),
+              _buildNavItem(index: 1, icon: Assets.icons.thrRules, label: 'Qoidalar'),
               _buildNavItem(index: 2, icon: Assets.icons.tests, label: 'Testlar'),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  void _openSettings() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Sozlamalar bo‘limi keyin qo‘shiladi')),
     );
   }
 
@@ -96,9 +86,7 @@ class _MainPageState extends State<MainPage> {
   }) {
     final isSelected = _selectedIndex == index;
     return BottomNavigationBarItem(
-      icon: icon.svg(
-        color: isSelected ? context.colors.primary : context.colors.inactive,
-      ),
+      icon: icon.svg(color: isSelected ? context.colors.primary : context.colors.inactive),
       label: label,
     );
   }
@@ -119,10 +107,7 @@ class _BlurBottomNavigationBar extends StatelessWidget {
         child: LiquidGlass.withOwnLayer(
           shape: const LiquidRoundedRectangle(
             borderRadius: 30,
-            side: BorderSide(
-              color: Colors.white24,
-              width: 1.2,
-            ),
+            side: BorderSide(color: Colors.white24, width: 1.2),
           ),
           settings: LiquidGlassSettings(
             thickness: 20,
@@ -141,4 +126,3 @@ class _BlurBottomNavigationBar extends StatelessWidget {
     );
   }
 }
-
