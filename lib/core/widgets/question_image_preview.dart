@@ -79,7 +79,7 @@ class _QuestionImagePreviewPage extends StatelessWidget {
                     child: Image.asset(
                       imageUrl,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorBuilder: (_, _, _) => const Icon(
                         Icons.broken_image_outlined,
                         color: Colors.white54,
                         size: 64,

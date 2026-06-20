@@ -942,16 +942,12 @@ class _BlurPanel extends StatelessWidget {
   const _BlurPanel({
     required this.child,
     required this.isDark,
-    this.margin = EdgeInsets.zero,
     this.padding = EdgeInsets.zero,
-    this.backgroundColor,
   });
 
   final Widget child;
   final bool isDark;
-  final EdgeInsetsGeometry margin;
   final EdgeInsetsGeometry padding;
-  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -961,11 +957,11 @@ class _BlurPanel extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      margin: margin,
+      margin: EdgeInsets.zero,
       child: PremiumGlassSurface(
         borderRadius: BorderRadius.circular(16),
         padding: padding,
-        fallbackColor: backgroundColor ?? fallbackColor,
+        fallbackColor: fallbackColor,
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.10)

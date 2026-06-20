@@ -327,7 +327,7 @@ class _TestlarPageState extends State<TestlarPage> {
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
                         itemCount: questions.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 14),
+                        separatorBuilder: (_, _) => const SizedBox(height: 14),
                         itemBuilder: (context, index) {
                           final question = questions[index];
                           return _TestQuestionCard(
@@ -446,7 +446,7 @@ class _TestQuestionCard extends StatelessWidget {
                     width: double.infinity,
                     height: 180,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       height: 180,
                       color: const Color(0xffE5E7EB),
                       alignment: Alignment.center,

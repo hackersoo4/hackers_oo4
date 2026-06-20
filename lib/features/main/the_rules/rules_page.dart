@@ -12,7 +12,7 @@ class TheRulesPage extends StatelessWidget {
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
         itemCount: RulesGridObject.items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final item = RulesGridObject.items[index];
           return RulesListItemCard(

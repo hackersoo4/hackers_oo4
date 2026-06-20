@@ -11,6 +11,8 @@ import 'package:infodesk/gen/assets.gen.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:infodesk/core/native_glass/native_glass_navbar.dart';
 
+import 'package:infodesk/features/main/settings/settings_page.dart';
+
 @RoutePage()
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -25,24 +27,14 @@ class _MainPageState extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: context.colors.background,
       extendBody: true,
-      appBar: PremiumGlassAppBar(
-        title: _selectedIndex == 0
-            ? 'Asosiy'
-            : _selectedIndex == 1
-            ? 'Qoidalar'
-            : 'Testlar',
-        actions: [
-          PremiumGlassIconButton(
-            symbol: 'gearshape',
-            onPressed: () => context.router.push(SettingsRoute()),
-            icon: Assets.icons.settings.svg(color: const Color(0xff16181D)),
-          ),
-        ],
-      ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [HomePage(), TheRulesPage(), TestlarPage()],
+
+      body: SafeArea(
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: [HomePage(), TheRulesPage(), TestlarPage(), const SettingsPage()],
+        ),
       ),
       bottomNavigationBar: NativeGlassNavBar(
         currentIndex: _selectedIndex,
@@ -52,11 +44,8 @@ class _MainPageState extends State<MainPage> {
           NativeGlassNavBarItem(label: 'Asosiy', symbol: 'house.fill'),
           NativeGlassNavBarItem(label: 'Qoidalar', symbol: 'book.fill'),
           NativeGlassNavBarItem(label: 'Testlar', symbol: 'list.bullet.clipboard.fill'),
+          NativeGlassNavBarItem(label: 'Sozlamalar', symbol: 'gearshape.fill'),
         ],
-        actionButton: TabBarActionButton(
-          symbol: 'questionmark.circle',
-          onTap: () => context.router.push(const BiletlarRoute()),
-        ),
         fallback: _BlurBottomNavigationBar(
           child: BottomNavigationBar(
             elevation: 0,
@@ -72,6 +61,7 @@ class _MainPageState extends State<MainPage> {
               _buildNavItem(index: 0, icon: Assets.icons.home, label: 'Asosiy'),
               _buildNavItem(index: 1, icon: Assets.icons.thrRules, label: 'Qoidalar'),
               _buildNavItem(index: 2, icon: Assets.icons.tests, label: 'Testlar'),
+              _buildNavItem(index: 3, icon: Assets.icons.settings, label: 'Sozlamalar'),
             ],
           ),
         ),
