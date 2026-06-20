@@ -60,6 +60,36 @@ class $AssetsIconsGen {
   SvgGenImage get notConnected =>
       const SvgGenImage('assets/icons/not_connected.svg');
 
+  /// File path: assets/icons/set1.svg
+  SvgGenImage get set1 => const SvgGenImage('assets/icons/set1.svg');
+
+  /// File path: assets/icons/set10.svg
+  SvgGenImage get set10 => const SvgGenImage('assets/icons/set10.svg');
+
+  /// File path: assets/icons/set2.svg
+  SvgGenImage get set2 => const SvgGenImage('assets/icons/set2.svg');
+
+  /// File path: assets/icons/set3.svg
+  SvgGenImage get set3 => const SvgGenImage('assets/icons/set3.svg');
+
+  /// File path: assets/icons/set4.svg
+  SvgGenImage get set4 => const SvgGenImage('assets/icons/set4.svg');
+
+  /// File path: assets/icons/set5.svg
+  SvgGenImage get set5 => const SvgGenImage('assets/icons/set5.svg');
+
+  /// File path: assets/icons/set6.svg
+  SvgGenImage get set6 => const SvgGenImage('assets/icons/set6.svg');
+
+  /// File path: assets/icons/set7.svg
+  SvgGenImage get set7 => const SvgGenImage('assets/icons/set7.svg');
+
+  /// File path: assets/icons/set8.svg
+  SvgGenImage get set8 => const SvgGenImage('assets/icons/set8.svg');
+
+  /// File path: assets/icons/set9.svg
+  SvgGenImage get set9 => const SvgGenImage('assets/icons/set9.svg');
+
   /// File path: assets/icons/settings.svg
   SvgGenImage get settings => const SvgGenImage('assets/icons/settings.svg');
 
@@ -84,6 +114,16 @@ class $AssetsIconsGen {
     home6,
     information,
     notConnected,
+    set1,
+    set10,
+    set2,
+    set3,
+    set4,
+    set5,
+    set6,
+    set7,
+    set8,
+    set9,
     settings,
     tests,
     thrRules,

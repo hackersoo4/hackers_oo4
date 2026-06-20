@@ -7,6 +7,7 @@ import 'package:infodesk/features/biletlar/all_questions_page.dart';
 import 'package:infodesk/features/biletlar/biletlar_page.dart';
 import 'package:infodesk/features/biletlar/bilet_test_page.dart';
 import 'package:infodesk/features/main/main_page.dart';
+import 'package:infodesk/features/main/settings/settings_page.dart';
 import 'package:infodesk/features/splash/splash_page.dart';
 import 'package:flutter/material.dart';
 
@@ -24,6 +25,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: BiletlarRoute.page),
     AutoRoute(page: BiletTestRoute.page),
     AutoRoute(page: AllQuestionsRoute.page),
+    AutoRoute(page: SettingsRoute.page),
     AutoRoute(
       page: AllComponentsRoute.page, //
       path: '/test/:id',
