@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:infodesk/core/router/app_router.dart';
-import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
 import 'package:infodesk/core/theme/theme_extension.dart';
+import 'package:infodesk/core/widgets/premium_glass_app_bar.dart';
 import 'package:infodesk/features/biletlar/bilet_question.dart';
 import 'package:infodesk/features/biletlar/bilet_repository.dart';
 import 'package:infodesk/features/biletlar/bilet_test_page.dart';
@@ -27,10 +27,9 @@ class _AllQuestionsPageState extends State<AllQuestionsPage> {
 
     return Scaffold(
       backgroundColor: isDark ? Colors.black : const Color(0xffF2F4F7),
-      appBar: AppBar(
-        backgroundColor: isDark ? Colors.black : Colors.white,
-        elevation: 0,
-        leading: IconButton(
+      appBar: PremiumGlassAppBar(
+        title: 'Barcha savollar',
+        leading: PremiumGlassIconButton(
           icon: Icon(
             Icons.arrow_back_ios_new,
             color: isDark ? Colors.white : Colors.black,
@@ -38,20 +37,11 @@ class _AllQuestionsPageState extends State<AllQuestionsPage> {
           ),
           onPressed: () => context.router.maybePop(),
         ),
-        title: Text(
-          'Barcha savollar',
-          style: AppTextStyle.bold18().copyWith(
-            color: isDark ? Colors.white : Colors.black,
-          ),
-        ),
-        centerTitle: true,
         actions: [
-          IconButton(
+          PremiumGlassIconButton(
             tooltip: 'Testni boshlash',
             onPressed: () {
-              context.router.push(
-                 BiletTestRoute(mode: BiletTestMode.all),
-              );
+              context.router.push(BiletTestRoute(mode: BiletTestMode.all));
             },
             icon: Icon(
               Icons.play_arrow_rounded,

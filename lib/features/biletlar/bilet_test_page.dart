@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
 import 'package:infodesk/core/theme/theme_extension.dart';
+import 'package:infodesk/core/widgets/premium_glass_app_bar.dart';
 import 'package:infodesk/features/biletlar/bilet_question.dart';
 import 'package:infodesk/features/biletlar/bilet_repository.dart';
 
@@ -32,12 +34,15 @@ class _BiletTestPageState extends State<BiletTestPage> {
 
   static const int _realExamQuestionCount = 20;
   static const int _realExamMaxWrongAnswers = 2;
+  static const Duration _realExamDuration = Duration(minutes: 25);
 
   int _index = 0;
   int _score = 0;
   bool _finished = false;
   bool _initialized = false;
   bool _isExamLocked = false;
+  Timer? _realExamTimer;
+  Duration _remainingRealExamTime = _realExamDuration;
   List<int?> _userAnswers = [];
   Set<int> _savedQuestionIds = {};
 
@@ -50,6 +55,12 @@ class _BiletTestPageState extends State<BiletTestPage> {
   }).length;
 
   List<BiletQuestion> _currentQuestions = [];
+
+  @override
+  void dispose() {
+    _realExamTimer?.cancel();
+    super.dispose();
+  }
 
   Future<List<BiletQuestion>> _loadQuestions() async {
     _savedQuestionIds = await _repository.loadSavedQuestionIds();
@@ -91,6 +102,7 @@ class _BiletTestPageState extends State<BiletTestPage> {
   }
 
   void _resetTest(int totalQuestions) {
+    _resetRealExamTimer();
     setState(() {
       _index = 0;
       _score = 0;
@@ -99,9 +111,11 @@ class _BiletTestPageState extends State<BiletTestPage> {
       _initialized = true;
       _userAnswers = List.filled(totalQuestions, null);
     });
+    _startRealExamTimer();
   }
 
   Future<void> _reload() async {
+    _resetRealExamTimer();
     setState(() {
       _index = 0;
       _score = 0;
@@ -110,6 +124,42 @@ class _BiletTestPageState extends State<BiletTestPage> {
       _initialized = false;
       _userAnswers = [];
       _questionsFuture = _loadQuestions();
+    });
+  }
+
+  void _resetRealExamTimer() {
+    _realExamTimer?.cancel();
+    _realExamTimer = null;
+    _remainingRealExamTime = _realExamDuration;
+  }
+
+  void _startRealExamTimer() {
+    if (!_isRealExam || _realExamTimer != null || _finished) return;
+
+    _realExamTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
+      if (_finished || _isExamLocked) {
+        timer.cancel();
+        return;
+      }
+
+      if (_remainingRealExamTime <= const Duration(seconds: 1)) {
+        timer.cancel();
+        setState(() {
+          _remainingRealExamTime = Duration.zero;
+          _isExamLocked = true;
+          _finished = true;
+        });
+        return;
+      }
+
+      setState(() {
+        _remainingRealExamTime -= const Duration(seconds: 1);
+      });
     });
   }
 
@@ -144,148 +194,221 @@ class _BiletTestPageState extends State<BiletTestPage> {
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
 
-    return Scaffold(
-      backgroundColor: isDark ? Colors.black : const Color(0xffEEF3F8),
-      appBar: AppBar(
-        backgroundColor: isDark
-            ? Colors.black.withValues(alpha: 0.92)
-            : Colors.white.withValues(alpha: 0.86),
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: isDark ? Colors.white : Colors.black,
-            size: 20,
-          ),
-          onPressed: () => context.router.maybePop(),
+    return PopScope(
+      canPop: !_isRealExam || _finished,
+      child: Scaffold(
+        backgroundColor: isDark ? Colors.black : const Color(0xffEEF3F8),
+        extendBodyBehindAppBar: true,
+        body: FutureBuilder<List<BiletQuestion>>(
+          future: _questionsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return _buildTestShell(
+                isDark: isDark,
+                slivers: const [
+                  SliverFillRemaining(
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
+              );
+            }
+            if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              return _buildTestShell(
+                isDark: isDark,
+                slivers: [
+                  SliverFillRemaining(
+                    child: _EmptyQuestionsView(
+                      mode: widget.mode,
+                      onReload: _reload,
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            final questions = snapshot.data!;
+            if (!_initialized) {
+              _userAnswers = List.filled(questions.length, null);
+              _initialized = true;
+              _startRealExamTimer();
+            }
+            _currentQuestions = questions;
+
+            if (_finished) {
+              return _buildTestShell(
+                isDark: isDark,
+                slivers: [
+                  SliverFillRemaining(
+                    child: _ResultView(
+                      total: questions.length,
+                      score: _score,
+                      onRestart: () => _resetTest(questions.length),
+                      onNewTest: _reload,
+                      showNewTest:
+                          widget.mode != BiletTestMode.ticket &&
+                          widget.mode != BiletTestMode.all,
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            final question = questions[_index];
+            final hasAnswered = _userAnswers[_index] != null;
+            final allAnswered = !_userAnswers.contains(null);
+            final shouldShowAction = hasAnswered && !_isExamLocked;
+
+            return _buildTestShell(
+              isDark: isDark,
+              bottomAction: shouldShowAction
+                  ? _buildPrimaryAction(questions, allAnswered)
+                  : null,
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+                if (velocity.abs() < 160 || _isExamLocked) return;
+
+                setState(() {
+                  if (velocity < 0 && _index + 1 < questions.length) {
+                    _index++;
+                  } else if (velocity > 0 && _index > 0) {
+                    _index--;
+                  }
+                });
+              },
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _QuestionsHeaderDelegate(
+                    isDark: isDark,
+                    child: _buildQuestionsRow(questions, isDark),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    14,
+                    16,
+                    shouldShowAction ? 112 : 28,
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      _buildQuestionMeta(question),
+                      _buildQuestionImage(question.imageUrl),
+                      _BlurPanel(
+                        isDark: isDark,
+                        padding: const EdgeInsets.all(18),
+                        child: Text(
+                          question.text,
+                          style: AppTextStyle.bold16().copyWith(
+                            color: isDark ? Colors.white : Colors.black,
+                            height: 1.38,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ...List.generate(question.options.length, (optionIndex) {
+                        return _buildOption(
+                          optionIndex,
+                          question.options[optionIndex],
+                          question,
+                          isDark,
+                        );
+                      }),
+                      _buildBottomRow(question),
+                    ]),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
-        title: Text(
-          _title,
-          style: AppTextStyle.bold18().copyWith(
-            color: isDark ? Colors.white : Colors.black,
-          ),
+      ),
+    );
+  }
+
+  Widget _buildTestShell({
+    required bool isDark,
+    required List<Widget> slivers,
+    Widget? bottomAction,
+    GestureDragEndCallback? onHorizontalDragEnd,
+  }) {
+    final scrollView = CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [_buildTestAppBar(isDark), ...slivers],
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? const [Color(0xff05070A), Color(0xff101318)]
+              : const [Color(0xffF8FBFF), Color(0xffEAF1F8)],
         ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: 'Yangilash',
-            icon: Icon(
-              Icons.refresh,
-              color: isDark ? Colors.white : Colors.black,
+      ),
+      child: Stack(
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragEnd: onHorizontalDragEnd,
+            child: scrollView,
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final offsetAnimation = Tween<Offset>(
+                  begin: const Offset(0, 0.22),
+                  end: Offset.zero,
+                ).animate(animation);
+
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: offsetAnimation,
+                    child: child,
+                  ),
+                );
+              },
+              child: bottomAction ?? const SizedBox.shrink(),
             ),
-            onPressed: _reload,
           ),
         ],
       ),
-      body: FutureBuilder<List<BiletQuestion>>(
-        future: _questionsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return _EmptyQuestionsView(mode: widget.mode, onReload: _reload);
-          }
+    );
+  }
 
-          final questions = snapshot.data!;
-          if (!_initialized) {
-            _userAnswers = List.filled(questions.length, null);
-            _initialized = true;
-          }
-          _currentQuestions = questions;
-
-          if (_finished) {
-            return _ResultView(
-              total: questions.length,
-              score: _score,
-              onRestart: () => _resetTest(questions.length),
-              onNewTest: _reload,
-              showNewTest:
-                  widget.mode != BiletTestMode.ticket &&
-                  widget.mode != BiletTestMode.all,
-            );
-          }
-
-          final question = questions[_index];
-          final hasAnswered = _userAnswers[_index] != null;
-          final allAnswered = !_userAnswers.contains(null);
-
-          return Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? const [Color(0xff05070A), Color(0xff101318)]
-                    : const [Color(0xffF8FBFF), Color(0xffEAF1F8)],
+  Widget _buildTestAppBar(bool isDark) {
+    return PremiumGlassSliverAppBar(
+      title: _title,
+      leadingWidth: _isRealExam ? 100 : null,
+      leading: _isRealExam
+          ? _RealExamTimerPill(
+              remaining: _remainingRealExamTime,
+              isDark: isDark,
+            )
+          : PremiumGlassIconButton(
+              icon: Icon(
+                Icons.arrow_back_ios_new,
+                color: isDark ? Colors.white : Colors.black,
+                size: 20,
               ),
+              onPressed: () => context.router.maybePop(),
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildQuestionsRow(questions),
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onHorizontalDragEnd: (details) {
-                        final velocity = details.primaryVelocity ?? 0;
-                        if (velocity.abs() < 160 || _isExamLocked) return;
-
-                        setState(() {
-                          if (velocity < 0 && _index + 1 < questions.length) {
-                            _index++;
-                          } else if (velocity > 0 && _index > 0) {
-                            _index--;
-                          }
-                        });
-                      },
-                      child: SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildQuestionMeta(question),
-                            _buildQuestionImage(question.imageUrl),
-                            _BlurPanel(
-                              isDark: isDark,
-                              padding: const EdgeInsets.all(18),
-                              child: Text(
-                                question.text,
-                                style: AppTextStyle.bold16().copyWith(
-                                  color: isDark ? Colors.white : Colors.black,
-                                  height: 1.38,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            ...List.generate(question.options.length, (
-                              optionIndex,
-                            ) {
-                              return _buildOption(
-                                optionIndex,
-                                question.options[optionIndex],
-                                question,
-                                isDark,
-                              );
-                            }),
-                            _buildBottomRow(question),
-                            const SizedBox(height: 84),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  _buildPrimaryAction(questions, hasAnswered, allAnswered),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+      actions: [
+        PremiumGlassIconButton(
+          tooltip: 'Yangilash',
+          icon: Icon(
+            Icons.refresh_rounded,
+            color: isDark ? Colors.white : Colors.black,
+          ),
+          onPressed: _reload,
+        ),
+      ],
     );
   }
 
@@ -304,56 +427,97 @@ class _BiletTestPageState extends State<BiletTestPage> {
     );
   }
 
-  Widget _buildQuestionsRow(List<BiletQuestion> questions) {
-    return Container(
-      height: 36,
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: questions.length,
-        separatorBuilder: (context, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final isSelected = index == _index;
-          final answer = _userAnswers[index];
-          final isCorrect =
-              answer != null && answer == questions[index].correctIndex;
-
-          Color boxColor;
-          Color textColor = Colors.white;
-
-          if (answer != null) {
-            boxColor = isCorrect
-                ? const Color(0xff0DA84A)
-                : const Color(0xffFF4D4D);
-          } else {
-            boxColor = isSelected ? const Color(0xffD7E7FF) : Colors.white;
-            textColor = Colors.black;
-          }
-
-          return GestureDetector(
-            onTap: () {
-              if (_isRealExam && _isExamLocked) return;
-              setState(() {
-                _index = index;
-              });
-            },
-            child: Container(
-              width: 34,
-              decoration: BoxDecoration(
-                color: boxColor,
-                borderRadius: BorderRadius.circular(8),
-                border: isSelected
-                    ? Border.all(color: const Color(0xff007AFF), width: 2)
-                    : null,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                '${index + 1}',
-                style: AppTextStyle.bold14().copyWith(color: textColor),
+  Widget _buildQuestionsRow(List<BiletQuestion> questions, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            height: 42,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.white.withValues(alpha: 0.56),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.10)
+                    : Colors.white.withValues(alpha: 0.64),
               ),
             ),
-          );
-        },
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: questions.length,
+              separatorBuilder: (context, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final isSelected = index == _index;
+                final answer = _userAnswers[index];
+                final isCorrect =
+                    answer != null && answer == questions[index].correctIndex;
+
+                Color boxColor;
+                Color textColor = Colors.white;
+
+                if (answer != null) {
+                  boxColor = isCorrect
+                      ? const Color(0xff0DA84A)
+                      : const Color(0xffFF4D4D);
+                } else {
+                  boxColor = isSelected
+                      ? const Color(0xff007AFF)
+                      : Colors.white.withValues(alpha: isDark ? 0.10 : 0.76);
+                  textColor = isSelected
+                      ? Colors.white
+                      : isDark
+                      ? Colors.white
+                      : Colors.black;
+                }
+
+                return GestureDetector(
+                  onTap: () {
+                    if (_isRealExam && _isExamLocked) return;
+                    setState(() {
+                      _index = index;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 34,
+                    decoration: BoxDecoration(
+                      color: boxColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isSelected
+                            ? const Color(0xff007AFF)
+                            : Colors.white.withValues(alpha: 0.42),
+                        width: isSelected ? 1.5 : 1,
+                      ),
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: const Color(
+                                  0xff007AFF,
+                                ).withValues(alpha: 0.22),
+                                blurRadius: 12,
+                                offset: const Offset(0, 6),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '${index + 1}',
+                      style: AppTextStyle.bold14().copyWith(color: textColor),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -469,11 +633,7 @@ class _BiletTestPageState extends State<BiletTestPage> {
     );
   }
 
-  Widget _buildPrimaryAction(
-    List<BiletQuestion> questions,
-    bool hasAnswered,
-    bool allAnswered,
-  ) {
+  Widget _buildPrimaryAction(List<BiletQuestion> questions, bool allAnswered) {
     final isLastQuestion = _index + 1 >= questions.length;
     final shouldFinish = allAnswered || isLastQuestion;
 
@@ -484,16 +644,13 @@ class _BiletTestPageState extends State<BiletTestPage> {
         child: Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 10),
           child: _PremiumActionButton(
-            enabled: hasAnswered && !_isExamLocked,
+            enabled: !_isExamLocked,
             isSuccess: shouldFinish,
-            text: hasAnswered
-                ? shouldFinish
-                      ? 'Natijalarni korish'
-                      : 'Keyingi savol'
-                : 'Javobni tanlang',
+            text: shouldFinish ? 'Natijalarni korish' : 'Keyingi',
             onPressed: () {
               setState(() {
                 if (shouldFinish) {
+                  _realExamTimer?.cancel();
                   _finished = true;
                 } else {
                   _index++;
@@ -609,6 +766,134 @@ class _BiletTestPageState extends State<BiletTestPage> {
         ),
       ),
     );
+  }
+}
+
+class _RealExamTimerPill extends StatelessWidget {
+  const _RealExamTimerPill({required this.remaining, required this.isDark});
+
+  final Duration remaining;
+  final bool isDark;
+
+  String get _label {
+    final minutes = remaining.inMinutes
+        .remainder(60)
+        .toString()
+        .padLeft(2, '0');
+    final seconds = remaining.inSeconds
+        .remainder(60)
+        .toString()
+        .padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isWarning = remaining <= const Duration(minutes: 1);
+    final accent = isWarning
+        ? const Color(0xffFF3B30)
+        : const Color(0xff007AFF);
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 8, top: 8, bottom: 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            width: 86,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: isDark ? 0.10 : 0.64),
+                  accent.withValues(alpha: isDark ? 0.18 : 0.12),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.white.withValues(alpha: 0.70),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: accent.withValues(alpha: 0.16),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.timer_outlined, size: 17, color: accent),
+                const SizedBox(width: 5),
+                Text(
+                  _label,
+                  style: TextStyle(
+                    color: isDark ? Colors.white : const Color(0xff16181D),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuestionsHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _QuestionsHeaderDelegate({required this.child, required this.isDark});
+
+  final Widget child;
+  final bool isDark;
+
+  @override
+  double get minExtent => 60;
+
+  @override
+  double get maxExtent => 60;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.58)
+                : const Color(0xffF4FAFF).withValues(alpha: 0.54),
+            boxShadow: overlapsContent
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]
+                : null,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _QuestionsHeaderDelegate oldDelegate) {
+    return child != oldDelegate.child || isDark != oldDelegate.isDark;
   }
 }
 

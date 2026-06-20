@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:infodesk/core/router/app_router.dart';
 import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
 import 'package:infodesk/core/theme/theme_extension.dart';
+import 'package:infodesk/core/widgets/premium_glass_app_bar.dart';
 
 enum TicketStatus { passed, failed, notStarted }
 
@@ -14,11 +15,7 @@ class TicketModel {
   final TicketStatus status;
   final bool isNew;
 
-  TicketModel({
-    required this.id,
-    required this.status,
-    this.isNew = false,
-  });
+  TicketModel({required this.id, required this.status, this.isNew = false});
 }
 
 @RoutePage()
@@ -34,8 +31,10 @@ class _BiletlarPageState extends State<BiletlarPage> {
 
   Future<List<TicketModel>> _loadTickets() async {
     final jsonText = await rootBundle.loadString('assets/data/biletlar.json');
-    final Map<String, dynamic> decoded = jsonDecode(jsonText) as Map<String, dynamic>;
-    final Map<String, dynamic> biletlar = decoded['biletlar'] as Map<String, dynamic>;
+    final Map<String, dynamic> decoded =
+        jsonDecode(jsonText) as Map<String, dynamic>;
+    final Map<String, dynamic> biletlar =
+        decoded['biletlar'] as Map<String, dynamic>;
     final keys = biletlar.keys.toList()
       ..sort((a, b) => int.parse(a).compareTo(int.parse(b)));
 
@@ -63,10 +62,9 @@ class _BiletlarPageState extends State<BiletlarPage> {
 
     return Scaffold(
       backgroundColor: isDark ? Colors.black : const Color(0xffF2F4F7),
-      appBar: AppBar(
-        backgroundColor: isDark ? Colors.black : Colors.white,
-        elevation: 0,
-        leading: IconButton(
+      appBar: PremiumGlassAppBar(
+        title: 'Biletlar',
+        leading: PremiumGlassIconButton(
           icon: Icon(
             Icons.arrow_back_ios_new,
             color: isDark ? Colors.white : Colors.black,
@@ -74,15 +72,8 @@ class _BiletlarPageState extends State<BiletlarPage> {
           ),
           onPressed: () => context.router.maybePop(),
         ),
-        title: Text(
-          'Biletlar',
-          style: AppTextStyle.bold18().copyWith(
-            color: isDark ? Colors.white : Colors.black,
-          ),
-        ),
-        centerTitle: true,
         actions: [
-          IconButton(
+          PremiumGlassIconButton(
             icon: Icon(
               Icons.settings_outlined,
               color: isDark ? Colors.white : Colors.black,
@@ -140,7 +131,9 @@ class _BiletlarPageState extends State<BiletlarPage> {
                 children: [
                   Card(
                     color: cardColor,
-                    elevation: ticket.status == TicketStatus.notStarted ? 0.5 : 0,
+                    elevation: ticket.status == TicketStatus.notStarted
+                        ? 0.5
+                        : 0,
                     margin: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -166,7 +159,10 @@ class _BiletlarPageState extends State<BiletlarPage> {
                       top: 4,
                       right: 4,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xff00B074),
                           borderRadius: BorderRadius.circular(4),
