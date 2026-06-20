@@ -14,6 +14,7 @@ class PremiumGlassAppBar extends StatelessWidget
     this.automaticallyImplyLeading = true,
     this.toolbarHeight = 62,
     this.leadingWidth,
+    this.bottom,
   });
 
   final String title;
@@ -23,9 +24,11 @@ class PremiumGlassAppBar extends StatelessWidget
   final bool automaticallyImplyLeading;
   final double toolbarHeight;
   final double? leadingWidth;
+  final PreferredSizeWidget? bottom;
 
   @override
-  Size get preferredSize => Size.fromHeight(toolbarHeight);
+  Size get preferredSize =>
+      Size.fromHeight(toolbarHeight + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,7 @@ class PremiumGlassAppBar extends StatelessWidget
       leading: leading,
       leadingWidth: leadingWidth,
       actions: actions,
+      bottom: bottom,
       title: Text(
         title,
         style: AppTextStyle.bold18().copyWith(color: foreground, height: 1.1),
