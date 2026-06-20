@@ -3,6 +3,7 @@ import 'package:infodesk/core/widgets/not_internet_page.dart';
 import 'package:infodesk/core/widgets/server_error_page.dart';
 import 'package:infodesk/features/all_componenets/all_components_page.dart';
 import 'package:infodesk/features/all_componenets/sections/product_page.dart';
+import 'package:infodesk/features/biletlar/all_questions_page.dart';
 import 'package:infodesk/features/biletlar/biletlar_page.dart';
 import 'package:infodesk/features/biletlar/bilet_test_page.dart';
 import 'package:infodesk/features/main/main_page.dart';
@@ -22,6 +23,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: ProductsRoute.page),
     AutoRoute(page: BiletlarRoute.page),
     AutoRoute(page: BiletTestRoute.page),
+    AutoRoute(page: AllQuestionsRoute.page),
     AutoRoute(
       page: AllComponentsRoute.page, //
       path: '/test/:id',

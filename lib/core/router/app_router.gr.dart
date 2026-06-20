@@ -62,15 +62,38 @@ class AllComponentsRouteArgs {
 }
 
 /// generated route for
+/// [AllQuestionsPage]
+class AllQuestionsRoute extends PageRouteInfo<void> {
+  const AllQuestionsRoute({List<PageRouteInfo>? children})
+    : super(AllQuestionsRoute.name, initialChildren: children);
+
+  static const String name = 'AllQuestionsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AllQuestionsPage();
+    },
+  );
+}
+
+/// generated route for
 /// [BiletTestPage]
 class BiletTestRoute extends PageRouteInfo<BiletTestRouteArgs> {
   BiletTestRoute({
     Key? key,
-    required int biletId,
+    int? biletId,
+    BiletTestMode mode = BiletTestMode.ticket,
+    int? startQuestionId,
     List<PageRouteInfo>? children,
   }) : super(
          BiletTestRoute.name,
-         args: BiletTestRouteArgs(key: key, biletId: biletId),
+         args: BiletTestRouteArgs(
+           key: key,
+           biletId: biletId,
+           mode: mode,
+           startQuestionId: startQuestionId,
+         ),
          initialChildren: children,
        );
 
@@ -79,33 +102,56 @@ class BiletTestRoute extends PageRouteInfo<BiletTestRouteArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<BiletTestRouteArgs>();
-      return BiletTestPage(key: args.key, biletId: args.biletId);
+      final args = data.argsAs<BiletTestRouteArgs>(
+        orElse: () => const BiletTestRouteArgs(),
+      );
+      return BiletTestPage(
+        key: args.key,
+        biletId: args.biletId,
+        mode: args.mode,
+        startQuestionId: args.startQuestionId,
+      );
     },
   );
 }
 
 class BiletTestRouteArgs {
-  const BiletTestRouteArgs({this.key, required this.biletId});
+  const BiletTestRouteArgs({
+    this.key,
+    this.biletId,
+    this.mode = BiletTestMode.ticket,
+    this.startQuestionId,
+  });
 
   final Key? key;
 
-  final int biletId;
+  final int? biletId;
+
+  final BiletTestMode mode;
+
+  final int? startQuestionId;
 
   @override
   String toString() {
-    return 'BiletTestRouteArgs{key: $key, biletId: $biletId}';
+    return 'BiletTestRouteArgs{key: $key, biletId: $biletId, mode: $mode, startQuestionId: $startQuestionId}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! BiletTestRouteArgs) return false;
-    return key == other.key && biletId == other.biletId;
+    return key == other.key &&
+        biletId == other.biletId &&
+        mode == other.mode &&
+        startQuestionId == other.startQuestionId;
   }
 
   @override
-  int get hashCode => key.hashCode ^ biletId.hashCode;
+  int get hashCode =>
+      key.hashCode ^
+      biletId.hashCode ^
+      mode.hashCode ^
+      startQuestionId.hashCode;
 }
 
 /// generated route for

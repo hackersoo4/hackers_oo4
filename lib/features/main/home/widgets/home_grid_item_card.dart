@@ -7,33 +7,31 @@ class HomeGridItemCard extends StatelessWidget {
   final HomeGridObject item;
   final VoidCallback onTap;
 
-  const HomeGridItemCard({
-    super.key,
-    required this.item,
-    required this.onTap,
-  });
+  const HomeGridItemCard({super.key, required this.item, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Card(
       color: context.colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              item.icon.svg(),
-              const SizedBox(height: 8),
-              Text(
-                item.title,
-                style: AppTextStyle.bold14(),
+              SizedBox(width: 42, height: 42, child: item.icon.svg()),
+              const SizedBox(height: 12),
+              Flexible(
+                child: Text(
+                  item.title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.bold14(),
+                ),
               ),
             ],
           ),

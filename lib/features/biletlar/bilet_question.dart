@@ -1,5 +1,7 @@
 class BiletQuestion {
   const BiletQuestion({
+    required this.id,
+    required this.biletId,
     required this.text,
     required this.options,
     required this.correctIndex,
@@ -7,8 +9,13 @@ class BiletQuestion {
     required this.explanation,
   });
 
-  factory BiletQuestion.fromJson(Map<String, dynamic> json) {
+  factory BiletQuestion.fromJson(
+    Map<String, dynamic> json, {
+    required int biletId,
+  }) {
     return BiletQuestion(
+      id: json['id'] as int? ?? 0,
+      biletId: biletId,
       text: json['text'] as String? ?? '',
       options: (json['options'] as List<dynamic>? ?? const []).cast<String>(),
       correctIndex: json['correct_index'] as int? ?? 0,
@@ -17,6 +24,8 @@ class BiletQuestion {
     );
   }
 
+  final int id;
+  final int biletId;
   final String text;
   final List<String> options;
   final int correctIndex;
