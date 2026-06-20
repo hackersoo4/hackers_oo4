@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
-import 'package:native_glass_navbar/native_glass_navbar.dart';
+import 'package:infodesk/core/native_glass/native_glass_navbar.dart';
 
 class PremiumGlassAppBar extends StatelessWidget
     implements PreferredSizeWidget {
