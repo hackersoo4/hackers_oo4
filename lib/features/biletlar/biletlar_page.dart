@@ -65,22 +65,24 @@ class _BiletlarPageState extends State<BiletlarPage> {
       appBar: PremiumGlassAppBar(
         title: 'Biletlar',
         leading: PremiumGlassIconButton(
+          symbol: 'chevron.left',
+          onPressed: () => context.router.maybePop(),
           icon: Icon(
             Icons.arrow_back_ios_new,
             color: isDark ? Colors.white : Colors.black,
             size: 20,
           ),
-          onPressed: () => context.router.maybePop(),
         ),
         actions: [
           PremiumGlassIconButton(
+            symbol: 'gearshape',
+            onPressed: () {
+              // Open settings or show dialog
+            },
             icon: Icon(
               Icons.settings_outlined,
               color: isDark ? Colors.white : Colors.black,
             ),
-            onPressed: () {
-              // Open settings or show dialog
-            },
           ),
         ],
       ),

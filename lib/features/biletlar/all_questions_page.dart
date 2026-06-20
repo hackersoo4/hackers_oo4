@@ -30,15 +30,17 @@ class _AllQuestionsPageState extends State<AllQuestionsPage> {
       appBar: PremiumGlassAppBar(
         title: 'Barcha savollar',
         leading: PremiumGlassIconButton(
+          symbol: 'chevron.left',
+          onPressed: () => context.router.maybePop(),
           icon: Icon(
             Icons.arrow_back_ios_new,
             color: isDark ? Colors.white : Colors.black,
             size: 20,
           ),
-          onPressed: () => context.router.maybePop(),
         ),
         actions: [
           PremiumGlassIconButton(
+            symbol: 'play.fill',
             tooltip: 'Testni boshlash',
             onPressed: () {
               context.router.push(BiletTestRoute(mode: BiletTestMode.all));

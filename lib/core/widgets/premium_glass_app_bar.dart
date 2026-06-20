@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
+import 'package:native_glass_navbar/native_glass_navbar.dart';
 
 class PremiumGlassAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -102,18 +103,26 @@ class PremiumGlassSliverAppBar extends StatelessWidget {
 class PremiumGlassIconButton extends StatelessWidget {
   const PremiumGlassIconButton({
     super.key,
-    required this.icon,
     required this.onPressed,
+    this.icon,
+    this.symbol,
     this.tooltip,
+    this.tintColor,
   });
 
-  final Widget icon;
+  final Widget? icon;
+  final String? symbol;
   final VoidCallback? onPressed;
   final String? tooltip;
+  final Color? tintColor;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final resolvedTint =
+        tintColor ?? (isDark ? Colors.white : const Color(0xff16181D));
+
+    final fallback = Padding(
       padding: const EdgeInsets.all(8),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
@@ -136,6 +145,128 @@ class PremiumGlassIconButton extends StatelessWidget {
         ),
       ),
     );
+
+    if (symbol != null) {
+      return Padding(
+        padding: const EdgeInsets.all(8),
+        child: NativeGlassButton(
+          symbol: symbol!,
+          onPressed: onPressed,
+          tintColor: resolvedTint,
+          fallback: Padding(
+            padding: EdgeInsets.zero,
+            child: fallback,
+          ),
+        ),
+      );
+    }
+
+    return fallback;
+  }
+}
+
+/// Reusable glass surface for cards, panels, chips, and app bar backgrounds.
+class PremiumGlassSurface extends StatelessWidget {
+  const PremiumGlassSurface({
+    super.key,
+    required this.child,
+    this.borderRadius = BorderRadius.zero,
+    this.padding,
+    this.margin,
+    this.width,
+    this.height,
+    this.isInteractive = false,
+    this.fallbackColor,
+    this.border,
+    this.boxShadow,
+    this.gradient,
+    this.blurSigma = 20,
+  });
+
+  final Widget child;
+  final BorderRadius borderRadius;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final double? width;
+  final double? height;
+  final bool isInteractive;
+  final Color? fallbackColor;
+  final BoxBorder? border;
+  final List<BoxShadow>? boxShadow;
+  final Gradient? gradient;
+  final double blurSigma;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = borderRadius.topLeft.x;
+
+    final fallbackDecoration = BoxDecoration(
+      gradient: gradient,
+      color: gradient == null
+          ? (fallbackColor ??
+              (isDark
+                  ? Colors.black.withValues(alpha: 0.58)
+                  : Colors.white.withValues(alpha: 0.70)))
+          : null,
+      borderRadius: borderRadius,
+      border: border,
+      boxShadow: boxShadow,
+    );
+
+    return FutureBuilder<bool>(
+      future: LiquidGlassHelper.isLiquidGlassSupported(),
+      builder: (context, snapshot) {
+        final useNative = snapshot.data == true;
+
+        if (!useNative) {
+          return Container(
+            width: width,
+            height: height,
+            margin: margin,
+            child: ClipRRect(
+              borderRadius: borderRadius,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                child: DecoratedBox(
+                  decoration: fallbackDecoration,
+                  child: Padding(
+                    padding: padding ?? EdgeInsets.zero,
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Container(
+          width: width,
+          height: height,
+          margin: margin,
+          child: ClipRRect(
+            borderRadius: borderRadius,
+            child: Stack(
+              fit: width != null || height != null
+                  ? StackFit.expand
+                  : StackFit.loose,
+              children: [
+                Positioned.fill(
+                  child: NativeGlassSurface(
+                    cornerRadius: radius,
+                    isInteractive: isInteractive,
+                  ),
+                ),
+                Padding(
+                  padding: padding ?? EdgeInsets.zero,
+                  child: child,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -146,42 +277,38 @@ class _GlassAppBarSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [
-                      Colors.black.withValues(alpha: 0.70),
-                      const Color(0xff111827).withValues(alpha: 0.50),
-                    ]
-                  : [
-                      Colors.white.withValues(alpha: 0.70),
-                      const Color(0xffEEF7FF).withValues(alpha: 0.46),
-                      const Color(0xffFBF7FF).withValues(alpha: 0.50),
-                    ],
-            ),
-            border: Border(
-              bottom: BorderSide(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.white.withValues(alpha: 0.62),
-              ),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.06),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
+    return PremiumGlassSurface(
+      borderRadius: BorderRadius.zero,
+      blurSigma: 24,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: isDark
+            ? [
+                Colors.black.withValues(alpha: 0.70),
+                const Color(0xff111827).withValues(alpha: 0.50),
+              ]
+            : [
+                Colors.white.withValues(alpha: 0.70),
+                const Color(0xffEEF7FF).withValues(alpha: 0.46),
+                const Color(0xffFBF7FF).withValues(alpha: 0.50),
+              ],
+      ),
+      border: Border(
+        bottom: BorderSide(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white.withValues(alpha: 0.62),
         ),
       ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.06),
+          blurRadius: 24,
+          offset: const Offset(0, 10),
+        ),
+      ],
+      child: const SizedBox.expand(),
     );
   }
 }

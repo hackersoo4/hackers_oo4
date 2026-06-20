@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
@@ -163,6 +162,11 @@ class _BiletTestPageState extends State<BiletTestPage> {
     });
   }
 
+  void _onBackPressed() {
+    _resetRealExamTimer();
+    context.router.pop();
+  }
+
   Future<void> _showRealExamFailedDialog() async {
     setState(() {
       _isExamLocked = true;
@@ -194,9 +198,7 @@ class _BiletTestPageState extends State<BiletTestPage> {
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
 
-    return PopScope(
-      canPop: !_isRealExam || _finished,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: isDark ? Colors.black : const Color(0xffEEF3F8),
         extendBodyBehindAppBar: true,
         body: FutureBuilder<List<BiletQuestion>>(
@@ -322,7 +324,6 @@ class _BiletTestPageState extends State<BiletTestPage> {
             );
           },
         ),
-      ),
     );
   }
 
@@ -383,30 +384,40 @@ class _BiletTestPageState extends State<BiletTestPage> {
   }
 
   Widget _buildTestAppBar(bool isDark) {
+    final backButton = PremiumGlassIconButton(
+      symbol: 'chevron.left',
+      onPressed: _onBackPressed,
+      icon: Icon(
+        Icons.arrow_back_ios_new,
+        color: isDark ? Colors.white : Colors.black,
+        size: 20,
+      ),
+    );
+
     return PremiumGlassSliverAppBar(
       title: _title,
-      leadingWidth: _isRealExam ? 100 : null,
+      leadingWidth: _isRealExam ? 148 : null,
       leading: _isRealExam
-          ? _RealExamTimerPill(
-              remaining: _remainingRealExamTime,
-              isDark: isDark,
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                backButton,
+                _RealExamTimerPill(
+                  remaining: _remainingRealExamTime,
+                  isDark: isDark,
+                ),
+              ],
             )
-          : PremiumGlassIconButton(
-              icon: Icon(
-                Icons.arrow_back_ios_new,
-                color: isDark ? Colors.white : Colors.black,
-                size: 20,
-              ),
-              onPressed: () => context.router.maybePop(),
-            ),
+          : backButton,
       actions: [
         PremiumGlassIconButton(
+          symbol: 'arrow.clockwise',
           tooltip: 'Yangilash',
+          onPressed: _reload,
           icon: Icon(
             Icons.refresh_rounded,
             color: isDark ? Colors.white : Colors.black,
           ),
-          onPressed: _reload,
         ),
       ],
     );
@@ -430,25 +441,19 @@ class _BiletTestPageState extends State<BiletTestPage> {
   Widget _buildQuestionsRow(List<BiletQuestion> questions, bool isDark) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-      child: ClipRRect(
+      child: PremiumGlassSurface(
         borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            height: 42,
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.white.withValues(alpha: 0.56),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.10)
-                    : Colors.white.withValues(alpha: 0.64),
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: ListView.separated(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        fallbackColor: isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : Colors.white.withValues(alpha: 0.56),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.white.withValues(alpha: 0.64),
+        ),
+        child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: questions.length,
               separatorBuilder: (context, _) => const SizedBox(width: 8),
@@ -516,8 +521,6 @@ class _BiletTestPageState extends State<BiletTestPage> {
                 );
               },
             ),
-          ),
-        ),
       ),
     );
   }
@@ -795,54 +798,46 @@ class _RealExamTimerPill extends StatelessWidget {
         : const Color(0xff007AFF);
 
     return Padding(
-      padding: const EdgeInsets.only(left: 8, top: 8, bottom: 8),
-      child: ClipRRect(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: PremiumGlassSurface(
         borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 86,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: isDark ? 0.10 : 0.64),
-                  accent.withValues(alpha: isDark ? 0.18 : 0.12),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.12)
-                    : Colors.white.withValues(alpha: 0.70),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withValues(alpha: 0.16),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.timer_outlined, size: 17, color: accent),
-                const SizedBox(width: 5),
-                Text(
-                  _label,
-                  style: TextStyle(
-                    color: isDark ? Colors.white : const Color(0xff16181D),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    height: 1,
-                  ),
-                ),
-              ],
-            ),
+        width: 86,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: isDark ? 0.10 : 0.64),
+            accent.withValues(alpha: isDark ? 0.18 : 0.12),
+          ],
+        ),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.12)
+              : Colors.white.withValues(alpha: 0.70),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.16),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
+        ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.timer_outlined, size: 17, color: accent),
+            const SizedBox(width: 5),
+            Text(
+              _label,
+              style: TextStyle(
+                color: isDark ? Colors.white : const Color(0xff16181D),
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                height: 1,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -867,27 +862,22 @@ class _QuestionsHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.58)
-                : const Color(0xffF4FAFF).withValues(alpha: 0.54),
-            boxShadow: overlapsContent
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 8),
-                    ),
-                  ]
-                : null,
-          ),
-          child: child,
-        ),
-      ),
+    return PremiumGlassSurface(
+      borderRadius: BorderRadius.zero,
+      blurSigma: 18,
+      fallbackColor: isDark
+          ? Colors.black.withValues(alpha: 0.58)
+          : const Color(0xffF4FAFF).withValues(alpha: 0.54),
+      boxShadow: overlapsContent
+          ? [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ]
+          : null,
+      child: child,
     );
   }
 
@@ -946,31 +936,24 @@ class _BlurPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: margin,
-      child: ClipRRect(
+      child: PremiumGlassSurface(
         borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              color: backgroundColor ?? fallbackColor,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.10)
-                    : Colors.white.withValues(alpha: 0.65),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 18,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: child,
-          ),
+        padding: padding,
+        fallbackColor: backgroundColor ?? fallbackColor,
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.white.withValues(alpha: 0.65),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 18,
+            offset: const Offset(0, 10),
+          ),
+        ],
+        blurSigma: 14,
+        child: child,
       ),
     );
   }
@@ -1054,25 +1037,20 @@ class _ExamFailedDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.symmetric(horizontal: 22),
       backgroundColor: Colors.transparent,
       elevation: 0,
-      child: ClipRRect(
+      child: PremiumGlassSurface(
         borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.88),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.72)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 32,
-                  offset: const Offset(0, 18),
-                ),
-              ],
-            ),
-            child: Column(
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+        fallbackColor: Colors.white.withValues(alpha: 0.88),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.72)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 32,
+            offset: const Offset(0, 18),
+          ),
+        ],
+        blurSigma: 22,
+        child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1134,8 +1112,6 @@ class _ExamFailedDialog extends StatelessWidget {
                 const SizedBox(height: 22),
                 _DialogRestartButton(onPressed: onRestart),
               ],
-            ),
-          ),
         ),
       ),
     );

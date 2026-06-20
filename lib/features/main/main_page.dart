@@ -9,6 +9,7 @@ import 'package:infodesk/features/main/test/tests_page.dart';
 import 'package:infodesk/features/main/the_rules/rules_page.dart';
 import 'package:infodesk/gen/assets.gen.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:native_glass_navbar/native_glass_navbar.dart';
 
 @RoutePage()
 class MainPage extends StatefulWidget {
@@ -33,6 +34,7 @@ class _MainPageState extends State<MainPage> {
             : 'Testlar',
         actions: [
           PremiumGlassIconButton(
+            symbol: 'gearshape',
             onPressed: _openSettings,
             icon: Assets.icons.settings.svg(color: const Color(0xff16181D)),
           ),
@@ -42,35 +44,42 @@ class _MainPageState extends State<MainPage> {
         index: _selectedIndex,
         children: [HomePage(), TheRulesPage(), TestlarPage()],
       ),
-      bottomNavigationBar: _BlurBottomNavigationBar(
-        child: BottomNavigationBar(
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.transparent,
-          selectedItemColor: context.colors.primary,
-          unselectedItemColor: context.colors.inactive,
-          currentIndex: _selectedIndex,
-          onTap: (index) => setState(() => _selectedIndex = index),
-          selectedLabelStyle: AppTextStyle.semibold14(),
-          unselectedLabelStyle: AppTextStyle.regular14(),
-          items: [
-            _buildNavItem(index: 0, icon: Assets.icons.home, label: 'Asosiy'),
-            _buildNavItem(
-              index: 1,
-              icon: Assets.icons.thrRules,
-              label: 'Qoidalar',
-            ),
-            _buildNavItem(index: 2, icon: Assets.icons.tests, label: 'Testlar'),
-          ],
+      bottomNavigationBar: NativeGlassNavBar(
+        currentIndex: _selectedIndex,
+        tintColor: context.colors.primary,
+        onTap: (index) => setState(() => _selectedIndex = index),
+        tabs: const [
+          NativeGlassNavBarItem(label: 'Asosiy', symbol: 'house.fill'),
+          NativeGlassNavBarItem(label: 'Qoidalar', symbol: 'book.fill'),
+          NativeGlassNavBarItem(label: 'Testlar', symbol: 'list.bullet.clipboard.fill'),
+        ],
+        actionButton: TabBarActionButton(
+          symbol: 'questionmark.circle',
+          onTap: () => context.router.push(const BiletlarRoute()),
+        ),
+        fallback: _BlurBottomNavigationBar(
+          child: BottomNavigationBar(
+            elevation: 0,
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: Colors.transparent,
+            selectedItemColor: context.colors.primary,
+            unselectedItemColor: context.colors.inactive,
+            currentIndex: _selectedIndex,
+            onTap: (index) => setState(() => _selectedIndex = index),
+            selectedLabelStyle: AppTextStyle.semibold14(),
+            unselectedLabelStyle: AppTextStyle.regular14(),
+            items: [
+              _buildNavItem(index: 0, icon: Assets.icons.home, label: 'Asosiy'),
+              _buildNavItem(
+                index: 1,
+                icon: Assets.icons.thrRules,
+                label: 'Qoidalar',
+              ),
+              _buildNavItem(index: 2, icon: Assets.icons.tests, label: 'Testlar'),
+            ],
+          ),
         ),
       ),
-      floatingActionButton: _BlurFloatingActionButton(
-        onPressed: () {
-          context.router.push(const BiletlarRoute());
-        },
-        child: const Icon(Icons.help_outline),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
@@ -126,55 +135,6 @@ class _BlurBottomNavigationBar extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: child,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BlurFloatingActionButton extends StatelessWidget {
-  const _BlurFloatingActionButton({
-    required this.onPressed,
-    required this.child,
-  });
-
-  final VoidCallback onPressed;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 2, bottom: 8),
-      child: SizedBox(
-        width: 60,
-        height: 60,
-        child: LiquidGlass.withOwnLayer(
-          shape: const LiquidRoundedRectangle(
-            borderRadius: 24,
-            side: BorderSide(
-              color: Colors.white24,
-              width: 1.2,
-            ),
-          ),
-          settings: LiquidGlassSettings(
-            thickness: 20,
-            blur: 24,
-            glassColor: Colors.white.withValues(alpha: 0.15),
-            lightIntensity: 0.6,
-            refractiveIndex: 1.15,
-            chromaticAberration: 0.015,
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onPressed,
-              borderRadius: BorderRadius.circular(24),
-              child: IconTheme(
-                data: const IconThemeData(color: Color(0xff55428A), size: 28),
-                child: Center(child: child),
-              ),
-            ),
           ),
         ),
       ),
