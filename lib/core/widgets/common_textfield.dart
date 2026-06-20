@@ -39,8 +39,9 @@ class CommonTextField extends StatefulWidget {
     this.focusNode,
     this.radius = 10,
     this.validator,
-    this.scrollPadding, //
+    this.scrollPadding,
   });
+
   final FocusNode? focusNode;
   final String? hint;
   final Widget? prefixIcon;
@@ -80,29 +81,80 @@ class CommonTextField extends StatefulWidget {
 }
 
 class _CommonTextFieldState extends State<CommonTextField> {
-  bool passwordVisible = true;
-  late MaskTextInputFormatter maskFormatter;
+  bool _passwordVisible = true;
+  late MaskTextInputFormatter _maskFormatter;
+
+  // Cache — har build'da yangi obyekt yaratilmaydi
+  late BorderRadius _borderRadius;
+  late InputBorder _border;
+  late InputBorder _enabledBorder;
+  late InputBorder _disabledBorder;
+  late InputBorder _focusedBorder;
+  late InputBorder _errorBorder;
 
   @override
   void initState() {
-    passwordVisible = widget.obscureText;
     super.initState();
-    maskFormatter = MaskTextInputFormatter(mask: widget.mask, filter: {"#": RegExp(r'\d')}, type: MaskAutoCompletionType.lazy);
+    _passwordVisible = widget.obscureText;
+    _maskFormatter = MaskTextInputFormatter(
+      mask: widget.mask,
+      filter: {'#': RegExp(r'\d')},
+      type: MaskAutoCompletionType.lazy,
+    );
+    _buildBorders();
   }
 
   @override
-  void dispose() {
-    // maskFormatter.clear();
-    // widget.controller?.clear();
-    super.dispose();
+  void didUpdateWidget(CommonTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Faqat border'ga ta'sir qiladigan narsalar o'zgarganda yangilash
+    if (oldWidget.radius != widget.radius ||
+        oldWidget.enabledBorderColor != widget.enabledBorderColor ||
+        oldWidget.focusedBorderColor != widget.focusedBorderColor) {
+      _buildBorders();
+    }
+  }
+
+  void _buildBorders() {
+    _borderRadius = BorderRadius.circular(widget.radius);
+
+    _border = OutlineInputBorder(
+      borderSide: const BorderSide(color: Colors.white, strokeAlign: 90),
+      borderRadius: _borderRadius,
+    );
+    _enabledBorder = OutlineInputBorder(
+      borderSide: BorderSide(
+        color: widget.enabledBorderColor ?? StaticColors.primary.withAlpha(50),
+      ),
+      borderRadius: _borderRadius,
+    );
+    _disabledBorder = OutlineInputBorder(
+      borderSide: const BorderSide(color: Colors.transparent),
+      borderRadius: _borderRadius,
+    );
+    _focusedBorder = OutlineInputBorder(
+      borderSide: BorderSide(
+        color: widget.focusedBorderColor ?? StaticColors.primary.withAlpha(125),
+      ),
+      borderRadius: _borderRadius,
+    );
+    _errorBorder = OutlineInputBorder(
+      borderSide: const BorderSide(color: Colors.red),
+      borderRadius: _borderRadius,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    // MediaQuery faqat bir marta — sizeOf rebuild trigger qilmaydi
     final bool isTablet = MediaQuery.sizeOf(context).width >= 700;
     final double inputTextSize = isTablet ? context.text18 : context.text16;
     final double hintTextSize = isTablet ? context.text16 : context.text14;
-    final EdgeInsets resolvedPadding = widget.padding ?? EdgeInsets.symmetric(horizontal: isTablet ? context.text20 : context.text16, vertical: isTablet ? context.text16 : context.text12);
+    final EdgeInsets resolvedPadding = widget.padding ??
+        EdgeInsets.symmetric(
+          horizontal: isTablet ? context.text20 : context.text16,
+          vertical: isTablet ? context.text16 : context.text12,
+        );
 
     return TextFormField(
       scrollPadding: widget.scrollPadding ?? EdgeInsets.all(context.size16),
@@ -119,15 +171,18 @@ class _CommonTextFieldState extends State<CommonTextField> {
       controller: widget.controller,
       onTap: widget.onTap,
       keyboardType: widget.keyboardType,
-      obscureText: passwordVisible,
+      obscureText: _passwordVisible,
       cursorColor: const Color(0xFF03C04A),
       onChanged: widget.onChanged == null
           ? null
           : (phone) {
-              final number = widget.moneyInput ? phone.replaceAll(' ', '') : maskFormatter.unmaskText(phone);
+              final number = widget.moneyInput
+                  ? phone.replaceAll(' ', '')
+                  : _maskFormatter.unmaskText(phone);
               widget.onChanged!(number);
             },
-      inputFormatters: widget.inputFormatter ?? [widget.moneyInput ? PriceInputFormatter() : maskFormatter],
+      inputFormatters: widget.inputFormatter ??
+          [widget.moneyInput ? PriceInputFormatter() : _maskFormatter],
       textInputAction: widget.textInputAction,
       decoration: InputDecoration(
         filled: true,
@@ -135,64 +190,71 @@ class _CommonTextFieldState extends State<CommonTextField> {
         hintText: widget.hint,
         errorText: widget.errorText,
         contentPadding: resolvedPadding,
-        prefixIcon: widget.prefixIcon == null ? null : Align(widthFactor: 1, alignment: Alignment.center, child: widget.prefixIcon),
+        prefixIcon: widget.prefixIcon == null
+            ? null
+            : Align(
+                widthFactor: 1,
+                alignment: Alignment.center,
+                child: widget.prefixIcon,
+              ),
         hintStyle: TextStyle(
           fontSize: hintTextSize,
           fontWeight: FontWeight.w400,
-          color: widget.hintColor ?? Colors.grey.shade400, //
+          // withOpacity o'rniga to'g'ridan-to'g'ri rang — har build'da yangi Color yaratilmaydi
+          color: widget.hintColor ?? const Color(0xFFBDBDBD),
         ),
-        border: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.white, strokeAlign: 90),
-          borderRadius: BorderRadius.circular(widget.radius),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: widget.enabledBorderColor ?? StaticColors.primary.withAlpha(50)),
-          borderRadius: BorderRadius.circular(widget.radius),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.transparent),
-          borderRadius: BorderRadius.circular(widget.radius),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: widget.focusedBorderColor ?? StaticColors.primary.withAlpha(125)),
-          borderRadius: BorderRadius.circular(widget.radius),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.red),
-          borderRadius: BorderRadius.circular(widget.radius),
-        ),
+        border: _border,
+        enabledBorder: _enabledBorder,
+        disabledBorder: _disabledBorder,
+        focusedBorder: _focusedBorder,
+        errorBorder: _errorBorder,
+        focusedErrorBorder: _errorBorder,
         suffixIcon: widget.obscureText
             ? IconButton(
-                icon: Icon(color: const Color(0xff03C04A), passwordVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                icon: Icon(
+                  color: const Color(0xff03C04A),
+                  _passwordVisible
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
                 onPressed: () {
-                  setState(() => passwordVisible = !passwordVisible);
+                  setState(() => _passwordVisible = !_passwordVisible);
                 },
               )
             : widget.suffix != null
-            ? IconButton(icon: widget.suffix!, onPressed: widget.suffixPressed)
-            : null,
+                ? IconButton(
+                    icon: widget.suffix!,
+                    onPressed: widget.suffixPressed,
+                  )
+                : null,
       ),
-      style: TextStyle(fontSize: inputTextSize, fontWeight: FontWeight.w500, color: widget.textColor ?? StaticColors.black),
+      style: TextStyle(
+        fontSize: inputTextSize,
+        fontWeight: FontWeight.w500,
+        color: widget.textColor ?? StaticColors.black,
+      ),
     );
   }
 }
 
+// ─── PriceInputFormatter ──────────────────────────────────────────────────────
+
 class PriceInputFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    String newText = newValue.text;
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String newText = newValue.text.replaceAll(RegExp(r'\D'), '');
 
-    newText = newText.replaceAll(RegExp(r'\D'), '');
-
-    String formattedText = '';
-    int len = newText.length;
-    for (int i = len - 1; i >= 0; i--) {
-      formattedText = newText[i] + formattedText;
-      if ((len - i) % 3 == 0 && i != 0) {
-        formattedText = ' $formattedText';
-      }
+    final StringBuffer buffer = StringBuffer();
+    final int len = newText.length;
+    for (int i = 0; i < len; i++) {
+      if (i > 0 && (len - i) % 3 == 0) buffer.write(' ');
+      buffer.write(newText[i]);
     }
 
+    final String formattedText = buffer.toString();
     return newValue.copyWith(
       text: formattedText,
       selection: TextSelection.collapsed(offset: formattedText.length),
@@ -200,16 +262,24 @@ class PriceInputFormatter extends TextInputFormatter {
   }
 }
 
+// ─── UpperCaseTextFormatter ───────────────────────────────────────────────────
+
 class UpperCaseTextFormatter extends TextInputFormatter {
+  const UpperCaseTextFormatter({this.maxLength});
+
   final int? maxLength;
 
-  UpperCaseTextFormatter({this.maxLength});
-
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     if (maxLength != null && newValue.text.length > maxLength!) {
       return oldValue;
     }
-    return TextEditingValue(text: newValue.text.toUpperCase(), selection: newValue.selection);
+    return TextEditingValue(
+      text: newValue.text.toUpperCase(),
+      selection: newValue.selection,
+    );
   }
 }

@@ -1,17 +1,17 @@
-import 'package:infodesk/core/theme/colors/static_colors.dart';
-import 'package:infodesk/core/widgets/shimmer_item.dart';
-import 'package:infodesk/gen/assets.gen.dart';
+// ignore_for_file: unnecessary_underscores
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-class NetworkImageCache extends StatelessWidget {
+class NetworkImageCache extends StatefulWidget {
   const NetworkImageCache({
     super.key,
     required this.imgUrl,
-    this.heightH, // null = parent balandligini oladi
-    this.widthW, // null = parent kengligini oladi
+    this.heightH,
+    this.widthW,
     this.radius = 12,
     this.fit,
+    this.placeholder,
   });
 
   final String? imgUrl;
@@ -19,56 +19,146 @@ class NetworkImageCache extends StatelessWidget {
   final double? heightH;
   final double radius;
   final BoxFit? fit;
-
-  bool get _isEmpty => imgUrl == null || imgUrl!.trim().isEmpty;
+  final Widget? placeholder;
 
   @override
-  Widget build(BuildContext context) {
-    if (_isEmpty) return _defaultImage(widthW, heightH);
+  State<NetworkImageCache> createState() => _NetworkImageCacheState();
+}
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Parent o'lchamini oladi, agar berilmagan bo'lsa
-        final double resolvedW = widthW ?? (constraints.maxWidth.isFinite ? constraints.maxWidth : 0);
-        final double resolvedH = heightH ?? (constraints.maxHeight.isFinite ? constraints.maxHeight : 0);
+class _NetworkImageCacheState extends State<NetworkImageCache> {
+  late BorderRadius _borderRadius;
+  late BoxFit _fit;
+  double? _dpr;
 
-        final double dpr = MediaQuery.of(context).devicePixelRatio;
-        final int? cacheW = resolvedW > 0 ? (resolvedW * dpr).round() : null;
-        final int? cacheH = resolvedH > 0 ? (resolvedH * dpr).round() : null;
+  bool get _isEmpty => widget.imgUrl == null || widget.imgUrl!.trim().isEmpty;
 
-        return CachedNetworkImage(
-          imageUrl: imgUrl!,
-          memCacheWidth: cacheW,
-          memCacheHeight: cacheH,
-          maxWidthDiskCache: cacheW,
-          maxHeightDiskCache: cacheH,
-          filterQuality: FilterQuality.low,
-          placeholder: (_, _) => ShimmerItem(widthW: resolvedW > 0 ? resolvedW : double.infinity, heigthH: resolvedH > 0 ? resolvedH : double.infinity, radius: radius),
-          errorWidget: (_, _, _) => _defaultImage(resolvedW > 0 ? resolvedW : null, resolvedH > 0 ? resolvedH : null),
-          imageBuilder: (_, imageProvider) => Container(
-            height: heightH,
-            width: widthW,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              image: DecorationImage(image: imageProvider, fit: fit ?? BoxFit.cover),
-            ),
-          ),
-        );
-      },
-    );
+  @override
+  void initState() {
+    super.initState();
+    _borderRadius = BorderRadius.circular(widget.radius);
+    _fit = widget.fit ?? BoxFit.cover;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _dpr = MediaQuery.devicePixelRatioOf(context);
+  }
+
+  @override
+  void didUpdateWidget(NetworkImageCache oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.radius != widget.radius) {
+      _borderRadius = BorderRadius.circular(widget.radius);
+    }
+    if (oldWidget.fit != widget.fit) {
+      _fit = widget.fit ?? BoxFit.cover;
+    }
+  }
+
+  // double.infinity va noto'g'ri qiymatlarni filter qiladi
+  double? _sanitize(double? value) {
+    if (value == null || !value.isFinite || value <= 0) return null;
+    return value;
+  }
+
+  int? _cacheSize(double? size) {
+    final s = _sanitize(size);
+    if (s == null) return null;
+    return (s * (_dpr ?? 2.0)).round();
+  }
+
+  String _buildUrl(double? w, double? h) {
+    final url = widget.imgUrl!;
+    // infinity kelsa heightdan fallback
+    final effectiveW = _sanitize(w) ?? _sanitize(h);
+    final cacheW = _cacheSize(effectiveW);
+    if (cacheW == null) return url;
+    final separator = url.contains('?') ? '&' : '?';
+    return '$url${separator}w=$cacheW';
   }
 
   Widget _defaultImage(double? w, double? h) {
-    final double paddingVal = (h != null && h.isFinite && h > 0) ? h / 4 : 20;
+    final sw = _sanitize(w);
+    final sh = _sanitize(h);
+    final double paddingVal = (sh != null) ? sh / 4 : 20;
     return Container(
       alignment: Alignment.center,
-      height: h,
-      width: w,
-      decoration: BoxDecoration(color: StaticColors.white, borderRadius: BorderRadius.circular(radius)),
-      child: Padding(
-        padding: EdgeInsets.all(paddingVal),
-        child: Assets.images.defaultImage.image(fit: BoxFit.contain),
+      height: sh,
+      width: sw,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: _borderRadius,
       ),
+      child: Padding(
+        padding: EdgeInsets.all(paddingVal.clamp(8, 40)),
+        child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+      ),
+    );
+  }
+
+  Widget _buildImage(double w, double h) {
+    final double? sw = _sanitize(w);
+    final double? sh = _sanitize(h);
+    final int? cacheW = _cacheSize(sw);
+    final int? cacheH = _cacheSize(sh);
+    final String optimizedUrl = _buildUrl(w, h);
+
+    return CachedNetworkImage(
+      imageUrl: optimizedUrl,
+      memCacheWidth: cacheW,
+      memCacheHeight: cacheH,
+      maxWidthDiskCache: cacheW,
+      maxHeightDiskCache: cacheH,
+      filterQuality: FilterQuality.low,
+      placeholder: (_, __) =>
+          widget.placeholder ??
+          Container(
+            width: sw ?? double.infinity,
+            height: sh ?? double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              borderRadius: _borderRadius,
+            ),
+          ),
+      errorWidget: (_, __, ___) => _defaultImage(sw, sh),
+      imageBuilder: (_, imageProvider) => Container(
+        height: sh,
+        width: sw,
+        decoration: BoxDecoration(
+          borderRadius: _borderRadius,
+          image: DecorationImage(
+            image: imageProvider,
+            fit: _fit,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isEmpty) {
+      return _defaultImage(widget.widthW, widget.heightH);
+    }
+
+    final double? sw = _sanitize(widget.widthW);
+    final double? sh = _sanitize(widget.heightH);
+
+    // Ikkalasi ham aniq — LayoutBuilder shart emas
+    if (sw != null && sh != null) {
+      return _buildImage(sw, sh);
+    }
+
+    // Kamida bittasi infinity yoki null — LayoutBuilder ishlatiladi
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double resolvedW = sw ?? 
+            (constraints.maxWidth.isFinite ? constraints.maxWidth : 0);
+        final double resolvedH = sh ?? 
+            (constraints.maxHeight.isFinite ? constraints.maxHeight : 0);
+        return _buildImage(resolvedW, resolvedH);
+      },
     );
   }
 }

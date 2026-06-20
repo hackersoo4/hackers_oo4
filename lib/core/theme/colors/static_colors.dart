@@ -6,7 +6,9 @@ abstract class StaticColors {
   static const white = Colors.white;
   static const black = Colors.black;
   static const yellow = Color(0xffFFE100);
-  static const primary = Color(0xFF0DA84A);
-  static const backgroundColor = Color(0xFFF8F8F8);
+  static const primary = Color(0xff007AFF);
+  static const backgroundColor = Color(0xffF2F2F7);
   // qolgan colorlar
+  static const inactive = Color(0xff757575);
+  static const error = Color(0xffFF3B30);
 }

@@ -10,6 +10,7 @@ extension ColorExtension on BuildContext {
     fontFamily: 'SplineSans',
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
+      background: StaticColors.backgroundColor,
       seedColor: StaticColors.primary,
       brightness: Brightness.dark, //
     ), //
@@ -20,6 +21,7 @@ extension ColorExtension on BuildContext {
     fontFamily: 'SplineSans',
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
+      background: StaticColors.backgroundColor,
       seedColor: StaticColors.primary,
       brightness: Brightness.light, //
     ),

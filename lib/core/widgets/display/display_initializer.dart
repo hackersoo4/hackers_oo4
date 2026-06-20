@@ -42,7 +42,7 @@ class DisplayInitializer {
           color = Colors.blue;
           break;
         case DisplayType.success:
-          icon = Assets.images.verify.image(
+          icon = Assets.images.appLogo.image(
             color: Colors.white,
             height: 28,
             width: 28, //

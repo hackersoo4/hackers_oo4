@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:infodesk/core/storage/storage.dart';
 import 'package:dio/dio.dart';
 import 'package:infodesk/core/constants/constants.dart';

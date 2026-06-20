@@ -1,18 +1,34 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:infodesk/core/di/injection.dart';
 import 'package:infodesk/core/router/app_router.dart';
 import 'package:infodesk/core/services/deep_link/deep_link_service.dart';
 import 'package:infodesk/core/widgets/display/display_initializer.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:infodesk/features/all_componenets/cubit/product_cubit.dart';
 
-class App extends StatefulWidget {
+class App extends StatelessWidget {
   const App({super.key});
 
   @override
-  State<App> createState() => _AppState();
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<ProductCubit>()), //
+      ],
+      child: const MyApp(), //
+    );
+  }
 }
 
-class _AppState extends State<App> {
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
   final _router = getIt<AppRouter>();
 
   @override

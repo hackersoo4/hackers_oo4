@@ -23,6 +23,12 @@ import 'package:infodesk/core/services/image_picker_service.dart' as _i722;
 import 'package:infodesk/core/storage/storage.dart' as _i1000;
 import 'package:infodesk/core/widgets/display/display.dart' as _i252;
 import 'package:infodesk/core/widgets/display/display_impl.dart' as _i469;
+import 'package:infodesk/features/all_componenets/cubit/product_cubit.dart'
+    as _i394;
+import 'package:infodesk/features/all_componenets/data/repositories/product_data_source.dart'
+    as _i163;
+import 'package:infodesk/features/all_componenets/data/repositories/product_repo.dart'
+    as _i247;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:logger/logger.dart' as _i974;
 
@@ -52,6 +58,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.dio(gh<_i793.AuthInterceptor>(), gh<_i974.Logger>()),
+    );
+    gh.lazySingleton<_i163.ProductRemoteDataSource>(
+      () => _i163.ProductRemoteDataSourceImpl(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i247.ProductRepository>(
+      () => _i247.ProductRepositoryImpl(gh<_i163.ProductRemoteDataSource>()),
+    );
+    gh.factory<_i394.ProductCubit>(
+      () => _i394.ProductCubit(gh<_i247.ProductRepository>()),
     );
     return this;
   }

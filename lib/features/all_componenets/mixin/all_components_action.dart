@@ -3,7 +3,15 @@ import 'package:infodesk/core/di/injection.dart';
 import 'package:infodesk/core/widgets/display/display.dart';
 
 mixin AllComponentsAction<T extends StatefulWidget> on State<T> {
-   late final formKey = GlobalKey<FormState>();
+  late final formKey = GlobalKey<FormState>();
+  final isLoading = ValueNotifier<bool>(false);
+
+  void toggleLoading() {
+    isLoading.value = true;
+    Future.delayed(const Duration(seconds: 3), () {
+      isLoading.value = false;
+    });
+  }
 
   void onSubmit() {
     final formState = formKey.currentState;

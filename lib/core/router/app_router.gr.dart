@@ -62,6 +62,85 @@ class AllComponentsRouteArgs {
 }
 
 /// generated route for
+/// [BiletTestPage]
+class BiletTestRoute extends PageRouteInfo<BiletTestRouteArgs> {
+  BiletTestRoute({
+    Key? key,
+    required int biletId,
+    List<PageRouteInfo>? children,
+  }) : super(
+         BiletTestRoute.name,
+         args: BiletTestRouteArgs(key: key, biletId: biletId),
+         initialChildren: children,
+       );
+
+  static const String name = 'BiletTestRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<BiletTestRouteArgs>();
+      return BiletTestPage(key: args.key, biletId: args.biletId);
+    },
+  );
+}
+
+class BiletTestRouteArgs {
+  const BiletTestRouteArgs({this.key, required this.biletId});
+
+  final Key? key;
+
+  final int biletId;
+
+  @override
+  String toString() {
+    return 'BiletTestRouteArgs{key: $key, biletId: $biletId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! BiletTestRouteArgs) return false;
+    return key == other.key && biletId == other.biletId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ biletId.hashCode;
+}
+
+/// generated route for
+/// [BiletlarPage]
+class BiletlarRoute extends PageRouteInfo<void> {
+  const BiletlarRoute({List<PageRouteInfo>? children})
+    : super(BiletlarRoute.name, initialChildren: children);
+
+  static const String name = 'BiletlarRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const BiletlarPage();
+    },
+  );
+}
+
+/// generated route for
+/// [MainPage]
+class MainRoute extends PageRouteInfo<void> {
+  const MainRoute({List<PageRouteInfo>? children})
+    : super(MainRoute.name, initialChildren: children);
+
+  static const String name = 'MainRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const MainPage();
+    },
+  );
+}
+
+/// generated route for
 /// [NotInternetPage]
 class NotInternetRoute extends PageRouteInfo<NotInternetRouteArgs> {
   NotInternetRoute({
@@ -106,6 +185,22 @@ class NotInternetRouteArgs {
 
   @override
   int get hashCode => key.hashCode ^ onRetry.hashCode;
+}
+
+/// generated route for
+/// [ProductsPage]
+class ProductsRoute extends PageRouteInfo<void> {
+  const ProductsRoute({List<PageRouteInfo>? children})
+    : super(ProductsRoute.name, initialChildren: children);
+
+  static const String name = 'ProductsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ProductsPage();
+    },
+  );
 }
 
 /// generated route for
