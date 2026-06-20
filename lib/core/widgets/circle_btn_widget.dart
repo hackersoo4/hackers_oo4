@@ -3,7 +3,7 @@ import 'package:infodesk/core/extensions/size_extension.dart';
 import 'package:infodesk/core/theme/colors/static_colors.dart';
 import 'package:infodesk/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
-import 'package:native_glass_navbar/native_glass_navbar.dart';
+import 'package:infodesk/core/native_glass/native_glass_navbar.dart';
 
 class CircleBtnWidget extends StatelessWidget {
   const CircleBtnWidget({

@@ -9,7 +9,7 @@ import 'package:infodesk/features/main/test/tests_page.dart';
 import 'package:infodesk/features/main/the_rules/rules_page.dart';
 import 'package:infodesk/gen/assets.gen.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
-import 'package:native_glass_navbar/native_glass_navbar.dart';
+import 'package:infodesk/core/native_glass/native_glass_navbar.dart';
 
 @RoutePage()
 class MainPage extends StatefulWidget {
