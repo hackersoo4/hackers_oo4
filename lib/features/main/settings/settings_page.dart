@@ -33,55 +33,16 @@ class SettingsPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: isDark ? Colors.black : const Color(0xffF2F4F7),
-      appBar: AppBar(
-        backgroundColor: isDark ? Colors.black : Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: isDark ? Colors.white : Colors.black,
-            size: 20,
-          ),
-          onPressed: () => context.router.maybePop(),
-        ),
-        title: Text(
-          'Sozlamalar',
-          style: AppTextStyle.bold18().copyWith(
-            color: isDark ? Colors.white : Colors.black,
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.share_outlined,
-              color: isDark ? Colors.white : Colors.black,
-            ),
-            onPressed: () {
-              Share.share('Infodesk ilovasini yuklab oling!');
-            },
-          ),
-        ],
-      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: [
             if (group1.isNotEmpty)
-              SettingsCardGroup(
-                items: group1,
-                onTap: (item) => _handleOnTap(context, item),
-              ),
+              SettingsCardGroup(items: group1, onTap: (item) => _handleOnTap(context, item)),
             if (group2.isNotEmpty)
-              SettingsCardGroup(
-                items: group2,
-                onTap: (item) => _handleOnTap(context, item),
-              ),
+              SettingsCardGroup(items: group2, onTap: (item) => _handleOnTap(context, item)),
             if (group3.isNotEmpty)
-              SettingsCardGroup(
-                items: group3,
-                onTap: (item) => _handleOnTap(context, item),
-              ),
+              SettingsCardGroup(items: group3, onTap: (item) => _handleOnTap(context, item)),
           ],
         ),
       ),
@@ -89,8 +50,6 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _handleOnTap(BuildContext context, SettingsObject item) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${item.title} bosildi')),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${item.title} bosildi')));
   }
 }
