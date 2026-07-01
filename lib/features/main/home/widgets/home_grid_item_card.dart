@@ -1,59 +1,59 @@
 import 'package:flutter/material.dart';
-import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
-import 'package:infodesk/core/theme/theme_extension.dart';
-import 'package:infodesk/core/widgets/premium_glass_app_bar.dart';
 import 'package:infodesk/features/main/home/home_page.dart';
 
 class HomeGridItemCard extends StatelessWidget {
+  const HomeGridItemCard({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.isHighlighted = false,
+  });
+
   final HomeGridObject item;
   final VoidCallback onTap;
-
-  const HomeGridItemCard({super.key, required this.item, required this.onTap});
+  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context) {
-    return PremiumGlassSurface(
-      borderRadius: BorderRadius.circular(18),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          context.colors.white.withValues(alpha: 0.68),
-          const Color(0xffF7FBFF).withValues(alpha: 0.54),
-        ],
-      ),
-      border: Border.all(
-        color: context.colors.white.withValues(alpha: 0.62),
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: const Color(0xff1D4ED8).withValues(alpha: 0.07),
-          blurRadius: 22,
-          offset: const Offset(0, 12),
-        ),
-      ],
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+    final textColor = isHighlighted ? Colors.white : const Color(0xff242426);
+    final iconColor = isHighlighted ? Colors.white : const Color(0xff0A84FF);
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: isHighlighted ? null : Colors.white,
+            gradient: isHighlighted
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xff5AB0FF), Color(0xff007AFF)],
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(11, 14, 11, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(width: 46, height: 46, child: item.icon.svg()),
-                const SizedBox(height: 18),
-                Flexible(
-                  child: Text(
-                    item.title,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.bold16(
-                      size: 15.5,
-                    ).copyWith(height: 1.24),
+                SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: item.icon.svg(
+                    color: iconColor,
                   ),
+                ),
+                const Spacer(),
+                Text(
+                  item.title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: figmaCardTextStyle(color: textColor),
                 ),
               ],
             ),

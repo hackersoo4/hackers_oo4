@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:infodesk/core/router/app_router.dart';
 import 'package:infodesk/core/theme/app_textstyle/app_text_style.dart';
 import 'package:infodesk/core/theme/theme_extension.dart';
+import 'package:infodesk/core/widgets/figma_page_shell.dart';
 import 'package:infodesk/features/biletlar/bilet_question.dart';
 import 'package:infodesk/features/biletlar/bilet_repository.dart';
 import 'package:infodesk/features/biletlar/bilet_test_page.dart';
@@ -103,8 +104,8 @@ class TestlarPage extends StatefulWidget {
 class _TestlarPageState extends State<TestlarPage> {
   final BiletRepository _repository = const BiletRepository();
   final GlobalKey _filterKey = GlobalKey();
-  late final Future<List<BiletQuestion>> _questionsFuture =
-      _repository.loadAllQuestions();
+  late final Future<List<BiletQuestion>> _questionsFuture = _repository
+      .loadAllQuestions();
 
   String _query = '';
   _TestFilters _filters = _TestFilters();
@@ -126,13 +127,18 @@ class _TestlarPageState extends State<TestlarPage> {
     if (renderBox == null) return;
 
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-    final buttonOffset = renderBox.localToGlobal(Offset.zero, ancestor: overlay);
+    final buttonOffset = renderBox.localToGlobal(
+      Offset.zero,
+      ancestor: overlay,
+    );
     final buttonSize = renderBox.size;
     final screenWidth = MediaQuery.sizeOf(context).width;
 
     const menuWidth = 220.0;
-    final left = (buttonOffset.dx + buttonSize.width - menuWidth)
-        .clamp(12.0, screenWidth - menuWidth - 12.0);
+    final left = (buttonOffset.dx + buttonSize.width - menuWidth).clamp(
+      12.0,
+      screenWidth - menuWidth - 12.0,
+    );
     final top = buttonOffset.dy + buttonSize.height + 8;
 
     final updated = await showDialog<_TestFilters>(
@@ -185,28 +191,38 @@ class _TestlarPageState extends State<TestlarPage> {
                             label: 'Rasmli',
                             value: localFilters.withImage,
                             onChanged: (value) {
-                              update(() => localFilters.setWithImage(value ?? false));
+                              update(
+                                () => localFilters.setWithImage(value ?? false),
+                              );
                             },
                           ),
                           _FilterCheckboxTile(
                             label: 'Rasmsiz',
                             value: localFilters.withoutImage,
                             onChanged: (value) {
-                              update(() => localFilters.setWithoutImage(value ?? false));
+                              update(
+                                () => localFilters.setWithoutImage(
+                                  value ?? false,
+                                ),
+                              );
                             },
                           ),
                           _FilterCheckboxTile(
                             label: 'Yangi test',
                             value: localFilters.newTest,
                             onChanged: (value) {
-                              update(() => localFilters.setNewTest(value ?? false));
+                              update(
+                                () => localFilters.setNewTest(value ?? false),
+                              );
                             },
                           ),
                           _FilterCheckboxTile(
                             label: 'Eski test',
                             value: localFilters.oldTest,
                             onChanged: (value) {
-                              update(() => localFilters.setOldTest(value ?? false));
+                              update(
+                                () => localFilters.setOldTest(value ?? false),
+                              );
                             },
                           ),
                           Padding(
@@ -248,8 +264,8 @@ class _TestlarPageState extends State<TestlarPage> {
     final isDark = context.isDarkMode;
     final background = isDark ? Colors.black : const Color(0xffF2F4F7);
 
-    return ColoredBox(
-      color: background,
+    return FigmaPageShell(
+      title: 'Testlar',
       child: FutureBuilder<List<BiletQuestion>>(
         future: _questionsFuture,
         builder: (context, snapshot) {
@@ -263,14 +279,16 @@ class _TestlarPageState extends State<TestlarPage> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
                 child: Row(
                   children: [
                     Expanded(
                       child: TextField(
                         onChanged: (value) => setState(() => _query = value),
                         style: AppTextStyle.regular14(
-                          color: isDark ? Colors.white : const Color(0xff16181D),
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xff16181D),
                         ),
                         decoration: InputDecoration(
                           hintText: 'Qidirish',
@@ -282,8 +300,12 @@ class _TestlarPageState extends State<TestlarPage> {
                             color: Color(0xff9CA3AF),
                           ),
                           filled: true,
-                          fillColor: isDark ? const Color(0xff1C1C1E) : Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                          fillColor: isDark
+                              ? const Color(0xff1C1C1E)
+                              : Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -523,9 +545,10 @@ class _AnswerOptionTile extends StatelessWidget {
       ),
       child: Text(
         '${index + 1}. $text',
-        style: AppTextStyle.medium14(color: textColor, size: 15).copyWith(
-          height: 1.3,
-        ),
+        style: AppTextStyle.medium14(
+          color: textColor,
+          size: 15,
+        ).copyWith(height: 1.3),
       ),
     );
   }

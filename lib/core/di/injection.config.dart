@@ -29,6 +29,10 @@ import 'package:infodesk/features/all_componenets/data/repositories/product_data
     as _i163;
 import 'package:infodesk/features/all_componenets/data/repositories/product_repo.dart'
     as _i247;
+import 'package:infodesk/features/main/the_rules/bloc/road_signs_cubit.dart'
+    as _i505;
+import 'package:infodesk/features/main/the_rules/data/road_signs_repository.dart'
+    as _i1031;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:logger/logger.dart' as _i974;
 
@@ -42,12 +46,16 @@ extension GetItInjectableX on _i174.GetIt {
     final appModule = _$AppModule();
     final networkModule = _$NetworkModule();
     gh.factory<_i722.ImagePickerService>(() => _i722.ImagePickerService());
+    gh.factory<_i1031.RoadSignsRepository>(() => _i1031.RoadSignsRepository());
     gh.singleton<_i327.AppLinks>(() => appModule.appLinks);
     gh.lazySingleton<_i974.Logger>(() => appModule.logger);
     gh.lazySingleton<_i604.AppRouter>(() => appModule.appRouter);
     await gh.lazySingletonAsync<_i1000.Storage>(
       () => _i1000.Storage.create(),
       preResolve: true,
+    );
+    gh.factory<_i505.RoadSignsCubit>(
+      () => _i505.RoadSignsCubit(gh<_i1031.RoadSignsRepository>()),
     );
     gh.singleton<_i928.DeepLinkService>(
       () => _i928.DeepLinkService(gh<_i327.AppLinks>()),

@@ -7,11 +7,11 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(430, 1000));
     await tester.pumpWidget(const MaterialApp(home: HomePage()));
 
-    expect(find.text('Imtihon biletlari yangi va eski'), findsOneWidget);
-    expect(find.text('Imtihon - 20 talik (Real)'), findsOneWidget);
-    expect(find.text('Tasodifiy test savollar - 10 talik'), findsOneWidget);
-    expect(find.text('Barcha imtihon savollari'), findsOneWidget);
-    expect(find.text('Saqlab olingan savollar'), findsOneWidget);
-    expect(find.text('Imtihonga tezkor tayyorlov'), findsOneWidget);
+    expect(find.text('Biletlar'), findsOneWidget);
+    expect(find.text('Real imtihon'), findsOneWidget);
+    expect(find.text('Tasodifiy test'), findsOneWidget);
+    expect(find.text('Barcha savollar'), findsOneWidget);
+    expect(find.text('Saqlanganlar'), findsOneWidget);
+    expect(find.text('Tez tayyorlov'), findsOneWidget);
   });
 }

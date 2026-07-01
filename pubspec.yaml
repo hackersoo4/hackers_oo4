@@ -64,6 +64,10 @@ flutter:
     - assets/images/quiz/
     - assets/locales/
     - assets/data/
+    - assets/uploads/
+    - assets/uploads/store/product/
+    - assets/uz/
+    - assets/uz/dorojnie/
 
  
   # fonts:
